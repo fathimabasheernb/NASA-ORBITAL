@@ -1,0 +1,86 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #050b18;
+  color: #ffffff;
+  font-family: 'Inter', sans-serif;
+}
+
+.space-font {
+  font-family: 'Orbitron', sans-serif;
+}
+
+.space-background {
+  background:
+    radial-gradient(circle at 15% 10%, #211747 0%, transparent 30%),
+    radial-gradient(circle at 90% 35%, #10294d 0%, transparent 30%),
+    #050b18;
+}
+
+.glass-card {
+  background: rgba(17, 27, 47, 0.76);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  backdrop-filter: blur(18px);
+}
+
+.glow-button {
+  box-shadow: 0 0 25px rgba(124, 58, 237, 0.3);
+  transition: 0.3s ease;
+}
+
+.glow-button:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 0 35px rgba(124, 58, 237, 0.55);
+}
+
+.cosmic-image {
+  transition: transform 0.5s ease;
+}
+
+.group:hover .cosmic-image {
+  transform: scale(1.08);
+}
+
+.floating {
+  animation: floating 4s ease-in-out infinite;
+}
+
+@keyframes floating {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-12px);
+  }
+}
+
+::selection {
+  background: #7c3aed;
+  color: white;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #050b18;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #493b80;
+  border-radius: 10px;
+}
