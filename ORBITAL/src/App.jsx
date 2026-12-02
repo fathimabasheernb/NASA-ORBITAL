@@ -14,7 +14,7 @@ import Favorites from "./pages/Favorites";
 function App() {
   return (
     <BrowserRouter>
-      <div className="space-background min-h-screen text-white">
+      <div className="min-h-screen bg-[#030a18] text-white">
         <Navbar />
 
         <Routes>

@@ -49,7 +49,7 @@ export default function StatsCards({
   return (
     <section
       id="statistics"
-      className="mx-auto grid max-w-[1500px] grid-cols-1 gap-4 px-6 sm:grid-cols-2 lg:grid-cols-4"
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
     >
       {statsConfig.map((stat) => {
         const Icon = stat.icon;

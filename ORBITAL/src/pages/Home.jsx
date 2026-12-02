@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import nasaImages from "../data/nasaImages.json";
 
 import {
   getAPOD,
@@ -12,15 +13,202 @@ import useFavorites from "../hooks/useFavourites";
 
 import Hero from "../components/Hero";
 import StatsCards from "../components/StatsCards";
-import AstronomyCard from "../components/AstronomyCard";
-import AsteroidCard from "../components/AsteroidCard";
-import EarthCard from "../components/EarthCard";
-import WeatherCard from "../components/WeatherCard";
-import GalleryCard from "../components/GalleryCard";
 import Loading from "../components/Loading";
 
-import { ArrowRight, AlertCircle } from "lucide-react";
+import {
+  ArrowRight,
+  Heart,
+  CalendarDays,
+  Telescope,
+  Orbit,
+  Globe,
+  Sun,
+  AlertCircle,
+} from "lucide-react";
+
 import { Link } from "react-router-dom";
+
+const fallbackImages = {
+  astronomy:
+    "https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=900",
+  asteroids:
+    "https://images.unsplash.com/photo-1614728894747-a83421e2b9c9?w=900",
+  earth:
+    "https://images.unsplash.com/photo-1614730321146-b6fa6a46bcb4?w=900",
+};
+
+const categoryStyles = {
+  purple: {
+    badge: "bg-purple-500/20 text-purple-300 border-purple-400/30",
+    link: "text-purple-400",
+  },
+  blue: {
+    badge: "bg-blue-500/20 text-blue-300 border-blue-400/30",
+    link: "text-blue-400",
+  },
+  green: {
+    badge: "bg-green-500/20 text-green-300 border-green-400/30",
+    link: "text-green-400",
+  },
+};
+
+function DiscoveryCard({
+  title,
+  category,
+  image,
+  date,
+  link,
+  color = "purple",
+  description,
+  saved,
+  onFavorite,
+}) {
+  const styles = categoryStyles[color];
+
+  return (
+    <article className="discovery-card group">
+      <div className="relative h-[210px] overflow-hidden sm:h-[230px]">
+        <img
+          src={image}
+          alt={title}
+          loading="lazy"
+          className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
+        />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-[#050b18] via-transparent to-transparent" />
+
+        <span
+          className={`absolute left-4 top-4 rounded-full border px-3 py-1.5 text-xs font-semibold backdrop-blur-md ${styles.badge}`}
+        >
+          {category}
+        </span>
+
+        {onFavorite && (
+          <button
+            onClick={onFavorite}
+            aria-label="Toggle favorite"
+            className="absolute right-4 top-4 rounded-full border border-white/20 bg-black/50 p-2.5 text-white backdrop-blur-md transition hover:bg-red-500/20"
+          >
+            <Heart
+              size={19}
+              fill={saved ? "currentColor" : "none"}
+              className={saved ? "text-red-400" : ""}
+            />
+          </button>
+        )}
+      </div>
+
+      <div className="p-5">
+        <h3 className="text-lg font-bold text-white">
+          {title}
+        </h3>
+
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <p className="flex items-center gap-2 text-xs text-slate-400">
+            <CalendarDays size={14} />
+            {date || "Explore NASA discoveries"}
+          </p>
+
+          <Link
+            to={link}
+            className={`flex shrink-0 items-center gap-1.5 text-sm font-semibold transition hover:gap-2.5 ${styles.link}`}
+          >
+            Explore
+            <ArrowRight size={16} />
+          </Link>
+        </div>
+
+        {description && (
+          <p className="mt-3 line-clamp-2 text-sm leading-6 text-slate-400">
+            {description}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+function EventsPanel({ events, loading }) {
+  return (
+    <aside className="events-panel">
+      <div className="mb-6 flex items-center gap-3">
+        <div className="rounded-xl bg-purple-500/15 p-2.5 text-purple-400">
+          <CalendarDays size={21} />
+        </div>
+
+        <div>
+          <h2 className="font-bold text-white">
+            Recent Space Events
+          </h2>
+          <p className="mt-1 text-xs text-slate-400">
+            Latest NASA solar observations
+          </p>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="space-y-4">
+          {[1, 2, 3].map((item) => (
+            <div
+              key={item}
+              className="h-16 animate-pulse rounded-xl bg-white/5"
+            />
+          ))}
+        </div>
+      ) : events.length > 0 ? (
+        <div className="space-y-1">
+          {events.slice(0, 5).map((event, index) => (
+            <div
+              key={event.flrID || index}
+              className="event-item"
+            >
+              <span className="mt-1.5 h-3 w-3 shrink-0 rounded-full bg-orange-400 shadow-[0_0_12px_rgba(251,146,60,0.5)]" />
+
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-semibold text-white">
+                  {event.classType || "Solar Flare"}
+                </p>
+
+                <p className="mt-1 text-xs text-slate-400">
+                  {event.beginTime
+                    ? new Date(event.beginTime).toLocaleString()
+                    : "Date unavailable"}
+                </p>
+
+                <p className="mt-1 truncate text-xs text-slate-500">
+                  {event.sourceLocation || "Solar observation"}
+                </p>
+              </div>
+
+              <Sun
+                size={19}
+                className="shrink-0 text-orange-400"
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="rounded-xl border border-white/5 bg-white/[0.03] p-5 text-center">
+          <Sun
+            size={30}
+            className="mx-auto mb-3 text-orange-400"
+          />
+          <p className="text-sm text-slate-400">
+            No recent solar events available.
+          </p>
+        </div>
+      )}
+
+      <Link
+        to="/space-weather"
+        className="mt-5 flex items-center justify-end gap-2 text-sm font-semibold text-purple-400 transition hover:gap-3 hover:text-purple-300"
+      >
+        View all events
+        <ArrowRight size={16} />
+      </Link>
+    </aside>
+  );
+}
 
 export default function Home() {
   const [apod, setApod] = useState(null);
@@ -82,10 +270,21 @@ export default function Home() {
     }
 
     if (earthResult.status === "fulfilled") {
-      setEarthImages(earthResult.value.images || []);
+      const data = earthResult.value;
+
+      const liveEarthImages = Array.isArray(data)
+        ? data
+        : data?.images || [];
+
+      setEarthImages(
+        liveEarthImages.length
+          ? liveEarthImages
+          : nasaImages.earth || []
+      );
+
       successful++;
     } else {
-      setEarthImages([]);
+      setEarthImages(nasaImages.earth || []);
     }
 
     if (flareResult.status === "fulfilled") {
@@ -115,12 +314,14 @@ export default function Home() {
         .filter((item) => item.id && item.image);
     };
 
-    const galaxy = extractImages(galaxyResult);
-    const planets = extractImages(planetResult);
+    const gallery = [
+      ...extractImages(galaxyResult),
+      ...extractImages(planetResult),
+    ];
 
-    const gallery = [...galaxy, ...planets];
-
-    setGalleryImages(gallery);
+    setGalleryImages(
+      gallery.length ? gallery : nasaImages.gallery || []
+    );
 
     if (gallery.length) successful++;
 
@@ -133,42 +334,36 @@ export default function Home() {
     setLoading(false);
   };
 
-  // Reusable section heading
-  const SectionHeading = ({ title, link, color = "purple" }) => (
-    <div className="mb-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <h2 className="space-font text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-[34px]">
-        {title}
-      </h2>
+  const astronomyImage =
+    apod?.hdurl ||
+    apod?.url ||
+    nasaImages.astronomy?.[0]?.image ||
+    fallbackImages.astronomy;
 
-      <Link
-        to={link}
-        className={`group inline-flex w-fit items-center gap-2 text-sm font-medium text-${color}-400 transition-all duration-300 hover:gap-3 hover:text-${color}-300`}
-      >
-        Explore
-        <ArrowRight
-          size={17}
-          className="transition-transform duration-300 group-hover:translate-x-1"
-        />
-      </Link>
-    </div>
-  );
+  const asteroidImage =
+    nasaImages.asteroids?.[0]?.image ||
+    fallbackImages.asteroids;
+
+  const earthImage =
+    nasaImages.earth?.[0]?.image ||
+    fallbackImages.earth;
+
+  const galleryHeroImage =
+    galleryImages[0]?.image || astronomyImage;
 
   return (
     <div className="space-background min-h-screen overflow-hidden">
 
-      {/* HERO */}
+      {/* NAVBAR IS RENDERED BY APP */}
 
       <Hero
-        image={galleryImages[0]?.image || apod?.url}
+        image={galleryHeroImage}
         apod={apod}
       />
 
-      {/* ERROR */}
-
       {error && (
-        <div className="mx-auto mt-6 flex max-w-[1400px] items-center gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 px-5 py-4 text-sm text-amber-300">
+        <div className="mx-auto mt-5 flex max-w-[1450px] items-center gap-3 rounded-xl border border-amber-400/20 bg-amber-400/5 px-5 py-4 text-sm text-amber-300">
           <AlertCircle size={18} />
-
           <span className="flex-1">{error}</span>
 
           <button
@@ -181,8 +376,7 @@ export default function Home() {
       )}
 
       {/* STATISTICS */}
-
-      <div className="mx-auto w-full max-w-[1400px] px-5 pt-8 sm:px-8 lg:px-10">
+      <div className="dashboard-container mt-3">
         <StatsCards
           asteroids={asteroids}
           solarFlares={solarFlares}
@@ -192,149 +386,125 @@ export default function Home() {
         />
       </div>
 
-      {/* MAIN CONTENT */}
+      {/* MAIN DASHBOARD */}
+      <main className="dashboard-container pb-16 pt-8 lg:pt-10">
+        <div className="grid grid-cols-1 items-start gap-7 xl:grid-cols-[minmax(0,1fr)_340px]">
 
-      <main className="mx-auto w-full max-w-[1400px] space-y-16 px-5 pb-20 pt-12 sm:px-8 lg:space-y-20 lg:px-10 lg:pt-16">
+          {/* DISCOVERY AREA */}
+          <section>
+            <div className="mb-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="h-8 w-1.5 rounded-full bg-purple-500" />
 
-        {/* ASTRONOMY */}
+                <h2 className="space-font text-xl font-bold text-white sm:text-2xl">
+                  Discover the Cosmos
+                </h2>
+              </div>
 
-        <section>
-          <SectionHeading
-            title="Astronomy Picture of the Day"
-            link="/astronomy"
-          />
-
-          {loading ? (
-            <Loading />
-          ) : apod ? (
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <AstronomyCard
-                apod={apod}
-                saved={isFavorite("apod")}
-                onFavorite={() =>
-                  toggleFavorite({
-                    id: "apod",
-                    title: apod.title,
-                    image: apod.url,
-                    description: apod.explanation,
-                  })
-                }
-              />
+              <Link
+                to="/gallery"
+                className="flex shrink-0 items-center gap-2 text-sm font-semibold text-slate-300 transition hover:text-purple-400"
+              >
+                Explore all
+                <ArrowRight size={16} />
+              </Link>
             </div>
-          ) : (
-            <p className="text-sm text-slate-400">
-              Astronomy data is unavailable.
-            </p>
-          )}
-        </section>
 
-        {/* ASTEROIDS */}
-
-        <section>
-          <SectionHeading
-            title="Near-Earth Asteroids"
-            link="/asteroids"
-            color="blue"
-          />
-
-          {loading ? (
-            <Loading />
-          ) : asteroids.length ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {asteroids.slice(0, 3).map((asteroid) => (
-                <AsteroidCard
-                  key={asteroid.id}
-                  asteroid={asteroid}
+            {loading ? (
+              <Loading />
+            ) : (
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 2xl:grid-cols-3">
+                <DiscoveryCard
+                  title={apod?.title || "Astronomy Picture of the Day"}
+                  category="Astronomy"
+                  image={astronomyImage}
+                  date={apod?.date}
+                  link="/astronomy"
+                  color="purple"
+                  description="Explore today's featured view of the universe."
+                  saved={isFavorite("apod")}
+                  onFavorite={() =>
+                    toggleFavorite({
+                      id: "apod",
+                      title: apod?.title || "Astronomy Picture of the Day",
+                      image: astronomyImage,
+                      description: apod?.explanation || "",
+                    })
+                  }
                 />
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-slate-400">
-              No asteroid information is available.
-            </p>
-          )}
-        </section>
 
-        {/* EARTH */}
-
-        <section>
-          <SectionHeading
-            title="Earth from Orbit"
-            link="/earth"
-            color="green"
-          />
-
-          {loading ? (
-            <Loading />
-          ) : earthImages.length ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {earthImages.slice(0, 3).map((image) => (
-                <EarthCard
-                  key={image.id}
-                  image={image}
+                <DiscoveryCard
+                  title="Near-Earth Asteroids"
+                  category="Asteroids"
+                  image={asteroidImage}
+                  date={
+                    asteroids[0]?.close_approach_data?.[0]
+                      ?.close_approach_date
+                  }
+                  link="/asteroids"
+                  color="blue"
+                  description={`${asteroids.length.toLocaleString()} near-Earth objects retrieved from NASA data.`}
                 />
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-slate-400">
-              Earth imagery is currently unavailable.
-            </p>
-          )}
-        </section>
 
-        {/* SPACE WEATHER */}
-
-        <section>
-          <SectionHeading
-            title="Recent Space Events"
-            link="/space-weather"
-            color="orange"
-          />
-
-          {loading ? (
-            <Loading />
-          ) : solarFlares.length ? (
-            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
-              {solarFlares.slice(0, 4).map((event, index) => (
-                <WeatherCard
-                  key={event.flrID || index}
-                  event={event}
+                <DiscoveryCard
+                  title="Earth from Orbit"
+                  category="Earth"
+                  image={earthImage}
+                  date="Earth observation"
+                  link="/earth"
+                  color="green"
+                  description="Discover our planet through satellite imagery."
                 />
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-slate-400">
-              No recent solar flare events available.
-            </p>
-          )}
-        </section>
+              </div>
+            )}
 
-        {/* GALLERY */}
+            {/* GALLERY PREVIEW */}
+            {!loading && galleryImages.length > 0 && (
+              <div className="mt-10">
+                <div className="mb-5 flex items-center justify-between">
+                  <h2 className="space-font text-xl font-bold text-white">
+                    Explore the Gallery
+                  </h2>
 
-        <section>
-          <SectionHeading
-            title="Explore the Gallery"
-            link="/gallery"
+                  <Link
+                    to="/gallery"
+                    className="text-sm font-semibold text-purple-400"
+                  >
+                    View gallery →
+                  </Link>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+                  {galleryImages.slice(0, 3).map((item) => (
+                    <article
+                      key={item.id}
+                      className="discovery-card overflow-hidden"
+                    >
+                      <img
+                        src={item.image}
+                        alt={item.title}
+                        loading="lazy"
+                        className="h-[180px] w-full object-cover"
+                      />
+
+                      <div className="p-4">
+                        <h3 className="line-clamp-2 text-sm font-semibold text-white">
+                          {item.title}
+                        </h3>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+
+          {/* SPACE EVENTS SIDEBAR */}
+          <EventsPanel
+            events={solarFlares}
+            loading={loading}
           />
-
-          {loading ? (
-            <Loading />
-          ) : galleryImages.length ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-              {galleryImages.slice(0, 3).map((item) => (
-                <GalleryCard
-                  key={item.id}
-                  item={item}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className="text-sm text-slate-400">
-              No gallery images available.
-            </p>
-          )}
-        </section>
-
+        </div>
       </main>
     </div>
   );

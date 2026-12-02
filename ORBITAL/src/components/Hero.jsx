@@ -15,7 +15,7 @@ export default function Hero({ image, apod }) {
     <section className="relative mx-auto mt-6 min-h-[440px] max-w-[1500px] overflow-hidden px-6 py-12 lg:px-12">
       <div className="absolute inset-0">
         <img
-          src={image || fallbackImage}
+          src={apod?.hdurl || apod?.url || fallbackImage}
           alt="Deep space"
           className="h-full w-full object-cover opacity-65"
         />

@@ -10,7 +10,7 @@ export default function AstronomyCard({
     <article className="glass-card group overflow-hidden rounded-2xl transition hover:-translate-y-2 hover:border-purple-500/60">
       <div className="relative h-[200px] overflow-hidden">
         <img
-          src={apod?.url}
+          src={apod?.hdurl || apod?.url}
           alt={apod?.title || "Astronomy Picture of the Day"}
           className="cosmic-image h-full w-full object-cover"
         />

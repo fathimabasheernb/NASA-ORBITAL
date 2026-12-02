@@ -1,12 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import {
-  Orbit,
-  Menu,
-  X,
-  Heart,
-} from "lucide-react";
-
+import { Orbit, Menu, X, Search } from "lucide-react";
 import SearchBar from "./SearchBar";
 
 const navItems = [
@@ -15,78 +9,117 @@ const navItems = [
   { name: "Asteroids", path: "/asteroids" },
   { name: "Earth", path: "/earth" },
   { name: "Space Weather", path: "/space-weather" },
-  { name: "Gallery", path: "/gallery" },
 ];
 
 export default function Navbar() {
   const [mobileMenu, setMobileMenu] = useState(false);
 
-  const linkClass = ({ isActive }) =>
-    `text-sm font-medium transition hover:text-blue-400 ${
-      isActive ? "text-white" : "text-slate-300"
-    }`;
-
   return (
-    <header className="relative z-50 px-4 pt-4 lg:px-8">
-      <nav className="glass-card mx-auto flex max-w-[1500px] items-center justify-between rounded-full px-5 py-4 lg:px-8">
-        <Link to="/" className="flex items-center gap-3">
-          <Orbit size={42} className="text-white" />
+    <header className="relative z-50 px-4 pt-3 sm:px-6 lg:px-8">
+      <nav className="mx-auto flex min-h-[70px] max-w-[1500px] items-center justify-between gap-5 rounded-full border border-white/10 bg-[#071226]/90 px-5 shadow-xl shadow-black/20 backdrop-blur-xl lg:px-8">
 
-          <span className="space-font text-2xl font-bold tracking-wider">
+        {/* LOGO */}
+        <Link to="/" className="flex shrink-0 items-center gap-3">
+          <Orbit size={37} strokeWidth={1.7} />
+
+          <span className="space-font text-xl font-bold tracking-wide sm:text-2xl">
             ORBITAL
           </span>
         </Link>
 
-        <div className="hidden items-center gap-7 lg:flex">
+        {/* DESKTOP NAVIGATION */}
+        <div className="hidden items-center gap-5 xl:flex 2xl:gap-8">
           {navItems.map((item) => (
             <NavLink
               key={item.path}
               to={item.path}
-              className={linkClass}
+              end={item.path === "/"}
+              className={({ isActive }) =>
+                `relative whitespace-nowrap py-6 text-sm font-semibold transition ${
+                  isActive
+                    ? "text-white after:absolute after:bottom-3 after:left-0 after:h-[3px] after:w-full after:rounded-full after:bg-blue-500 after:shadow-[0_0_12px_#3b82f6]"
+                    : "text-slate-300 hover:text-white"
+                }`
+              }
             >
               {item.name}
             </NavLink>
           ))}
         </div>
 
+        {/* RIGHT SIDE */}
         <div className="hidden items-center gap-5 md:flex">
-          <SearchBar />
+          <div className="hidden lg:block">
+            <SearchBar />
+          </div>
 
-          <Link
-            to="/favorites"
-            className="flex items-center gap-2 text-sm text-purple-300 transition hover:text-purple-200"
+          <div className="hidden h-9 w-px bg-slate-600 lg:block" />
+
+          <a
+            href="https://www.nasa.gov/"
+            target="_blank"
+            rel="noreferrer"
+            className="flex shrink-0 items-center gap-2"
           >
-            <Heart size={19} />
-            Favorites
-          </Link>
+            <img
+              src="https://www.nasa.gov/wp-content/themes/nasa/assets/images/nasa-logo.svg"
+              alt="NASA"
+              className="h-10 w-10 object-contain"
+            />
+
+            <span className="text-[10px] font-bold leading-tight tracking-wider text-white">
+              NASA
+              <br />
+              DATA
+            </span>
+          </a>
         </div>
 
+        {/* MOBILE BUTTON */}
         <button
-          className="text-white lg:hidden"
+          className="rounded-xl border border-white/10 p-2 text-white lg:hidden"
           onClick={() => setMobileMenu(!mobileMenu)}
           aria-label="Toggle navigation"
         >
-          {mobileMenu ? <X /> : <Menu />}
+          {mobileMenu ? <X size={23} /> : <Menu size={23} />}
         </button>
       </nav>
 
+      {/* MOBILE MENU */}
       {mobileMenu && (
-        <div className="glass-card mt-2 rounded-2xl p-5 lg:hidden">
+        <div className="glass-card mx-auto mt-3 max-w-[1500px] rounded-2xl p-5 lg:hidden">
+          <div className="mb-5">
+            <SearchBar />
+          </div>
+
           {navItems.map((item) => (
-            <Link
+            <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === "/"}
               onClick={() => setMobileMenu(false)}
-              className="block border-b border-slate-700 py-3 text-slate-200"
+              className={({ isActive }) =>
+                `block border-b border-white/5 py-4 text-sm font-semibold ${
+                  isActive ? "text-blue-400" : "text-slate-300"
+                }`
+              }
             >
               {item.name}
-            </Link>
+            </NavLink>
           ))}
+
+          <Link
+            to="/gallery"
+            onClick={() => setMobileMenu(false)}
+            className="block py-4 text-sm text-slate-300"
+          >
+            Gallery
+          </Link>
 
           <Link
             to="/favorites"
             onClick={() => setMobileMenu(false)}
-            className="block py-3 text-purple-400"
+            className="block py-3 text-sm text-purple-400"
           >
             Favorites
           </Link>
